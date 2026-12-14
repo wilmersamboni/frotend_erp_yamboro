@@ -354,6 +354,18 @@ type Filtro = 'TODAS' | EstadoEncuesta;
                     <div class="mt-1">
                       <app-ss [options]="fichaOptions()" placeholder="Busca una ficha..." [(ngModel)]="fichaId"></app-ss>
                     </div>
+                    @if (fichaId) {
+                      <div class="mt-3">
+                        <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wide" for="resp-esperadas">
+                          Respuestas esperadas
+                          <span class="normal-case font-normal text-gray-400">— opcional</span>
+                        </label>
+                        <input id="resp-esperadas" type="number" min="1" max="200" inputmode="numeric"
+                          [(ngModel)]="respuestasEsperadas" placeholder="Ej. 25"
+                          class="mt-1 block w-40 rounded-lg border border-gray-300 px-3 py-2 text-sm" />
+                        <p class="text-xs text-gray-500 mt-1">Solo se usa si la ficha aún no tiene aprendices matriculados. Si ya los tiene, el sistema cuenta las matrículas.</p>
+                      </div>
+                    }
                   </div>
 
                   <div>
@@ -618,6 +630,8 @@ export class EncuestasComponent implements OnInit, OnDestroy {
   preguntasDisponibles = signal<Pregunta[]>([]);
   encuestasCreadas = signal<Encuesta[]>([]);
   fichaId = '';
+  /** Cupo manual para una ficha sin matrículas (opcional). */
+  respuestasEsperadas: number | null = null;
   instructorIds = new Set<string>();
   preguntaIds = new Set<string>();
   private preguntaIdsExtraPorInstructor = new Map<string, Set<string>>();
@@ -756,6 +770,7 @@ export class EncuestasComponent implements OnInit, OnDestroy {
     this.wizardPaso.set(1);
     this.encuestasCreadas.set([]);
     this.fichaId = '';
+    this.respuestasEsperadas = null;
     this.instructorIds = new Set();
     this.preguntaIds = new Set();
     this.preguntaIdsExtraPorInstructor = new Map();
@@ -940,6 +955,7 @@ export class EncuestasComponent implements OnInit, OnDestroy {
           preguntaIdsExtra: [...(this.preguntaIdsExtraPorInstructor.get(instructorId) ?? new Set())],
         })),
         fechaLimite: this.combinarFechaLimite(),
+        ...(this.respuestasEsperadas ? { respuestasEsperadas: Math.trunc(this.respuestasEsperadas) } : {}),
       });
       this.encuestasCreadas.set(creadas);
       if (!this.reducirMovimiento) afterNextRender(() => this.animarExito(), { injector: this.injector });

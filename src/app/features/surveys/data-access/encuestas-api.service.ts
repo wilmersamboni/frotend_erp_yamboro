@@ -51,6 +51,8 @@ export interface CrearEncuestaGrupoDto {
   instructores: InstructorConfig[];
   preguntaIdsBase: string[];
   fechaLimite?: string;
+  /** Solo para una ficha sin aprendices matriculados todavía; con matrículas el backend lo ignora. */
+  respuestasEsperadas?: number;
 }
 
 export interface MetricasEncuesta {
